@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>수업 참관록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#F8C8D8;--rose2:#EE9BB8;--rose3:#D4607E;
+  --lav:#EDE8FF;--lav2:#C4AAEE;--lav3:#7C54C0;
+  --sky:#D8EEFF;--sky3:#3A7DB8;
+  --mint:#D0F4E8;--mint2:#7ADCB0;--mint3:#2A9B6A;
+  --peach:#FFE8D4;--peach3:#C06030;
+  --amber:#FFF3D0;--amber3:#B07010;
+  --cream:#FFFAF5;--white:#FFFFFF;
+  --txt:#3C3050;--txt2:#7A6A90;--txt3:#B0A0C0;
+  --bd:rgba(168,128,210,0.18);
+  --r:14px;--r2:10px;
+  --sh:0 2px 16px rgba(120,80,180,0.10);
+}
+html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--cream);color:var(--txt);font-size:14px}
+.app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;background:var(--cream)}
+
+/* 헤더 */
+.hdr{background:linear-gradient(135deg,#F0B8CE 0%,#C8A8E8 50%,#A8C8F0 100%);padding:14px 14px 10px;position:relative;overflow:hidden;flex-shrink:0}
+.hdr::before{content:'';position:absolute;top:-20px;right:-16px;width:100px;height:100px;background:rgba(255,255,255,0.15);border-radius:50%}
+.hdr-row{display:flex;align-items:flex-start;justify-content:space-between;position:relative}
+.hdr-titles{flex:1;min-width:0}
+.hdr-main{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-school{font-size:11px;color:rgba(255,255,255,0.88);margin-top:1px}
+.hdr-date{font-size:10px;color:rgba(255,255,255,0.75);margin-top:1px}
+.hdr-bottom{display:flex;align-items:center;gap:8px;margin-top:6px;position:relative}
+.hdr-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.25);border-radius:20px;padding:3px 10px;font-size:10px;color:#fff;flex:1}
+.conn-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:3px 9px;font-size:10px;color:#fff}
+.dot{width:6px;height:6px;border-radius:50%;background:#aaa;flex-shrink:0}
+.dot.on{background:#6BC4A0;animation:pulse 2s infinite}
+.dot.off{background:#F0A0B0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mode-btn{background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.4);color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px;flex-shrink:0}
+
+/* 네비 */
+.nav{display:flex;background:var(--white);border-bottom:1px solid var(--bd);flex-shrink:0;box-shadow:0 2px 10px rgba(120,80,180,0.07)}
+.nb{flex:1;padding:8px 2px 6px;border:none;background:none;cursor:pointer;font-size:9px;color:var(--txt3);display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s;border-bottom:2px solid transparent;font-family:inherit}
+.nb i{font-size:16px}
+.nb.on{color:var(--lav3);border-bottom-color:var(--lav3);background:var(--lav)}
+
+.body{flex:1;overflow-y:auto;padding:12px 12px 80px}
+
+/* 카드·폼 */
+.card{background:var(--white);border-radius:var(--r);padding:14px;margin-bottom:11px;border:1px solid var(--bd);box-shadow:var(--sh)}
+.card-hd{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.card-hd i{color:var(--lav3);font-size:16px}
+.fg{margin-bottom:11px}
+.lbl{font-size:11px;font-weight:700;color:var(--txt2);margin-bottom:4px;display:block}
+.inp{width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:var(--r2);font-size:13px;color:var(--txt);background:var(--white);outline:none;font-family:inherit;transition:border-color .2s}
+.inp:focus{border-color:var(--lav3);background:var(--lav)}
+.sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237C54C0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+textarea.inp{resize:vertical;min-height:55px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 버튼 */
+.btn{padding:9px 13px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn-w{width:100%}
+.btn-pri{background:linear-gradient(135deg,var(--rose2),var(--lav3));color:#fff;box-shadow:0 3px 12px rgba(124,84,192,0.25)}
+.btn-pri:active{transform:scale(.97)}
+.btn-sec{background:var(--lav);color:var(--lav3);border:1.5px solid var(--bd)}
+.btn-out{background:transparent;color:var(--lav3);border:1.5px solid var(--lav3)}
+.btn-red{background:#FFEAEE;color:#C04060;border:1.5px solid rgba(192,64,96,0.2)}
+.btn-grn{background:var(--mint);color:var(--mint3);border:1.5px solid rgba(42,155,106,0.2)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.b-rose{background:var(--rose);color:var(--rose3)} .b-lav{background:var(--lav);color:var(--lav3)}
+.b-sky{background:var(--sky);color:var(--sky3)} .b-mint{background:var(--mint);color:var(--mint3)}
+.b-amber{background:var(--amber);color:var(--amber3)}
+
+/* 참관 유형 선택 */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.type-btn{border:2px solid var(--bd);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;background:var(--white);transition:all .25s;font-family:inherit}
+.type-btn:hover{border-color:var(--lav3);background:var(--lav)}
+.type-btn.sel{border-color:var(--lav3);background:var(--lav);box-shadow:0 0 0 3px rgba(124,84,192,0.15)}
+.type-btn.sel-amber{border-color:var(--amber3);background:var(--amber);box-shadow:0 0 0 3px rgba(176,112,16,0.15)}
+.type-icon{font-size:28px;margin-bottom:6px}
+.type-label{font-size:12px;font-weight:700;color:var(--txt)}
+.type-sub{font-size:10px;color:var(--txt2);margin-top:3px;line-height:1.5}
+
+/* 스텝 */
+.step-bar{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:13px}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--bd);transition:all .3s}
+.sd.on{background:var(--lav3);width:20px;border-radius:4px}
+
+/* 배너 */
+.banner{border-radius:11px;padding:12px 14px;margin-bottom:12px;border:1px solid;font-size:11px;line-height:1.8}
+.banner-parent{background:linear-gradient(135deg,#FFF0F5,#F0E8FF);border-color:rgba(238,155,184,0.4);color:var(--txt2)}
+.banner-peer{background:linear-gradient(135deg,#FFF8E8,#FFF0D8);border-color:rgba(200,160,80,0.3);color:var(--txt2)}
+.banner-icon{font-size:18px;margin-right:4px}
+
+/* 체크리스트 */
+.ck-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px}
+.ck-tbl th{background:var(--lav);color:var(--lav3);padding:7px 4px;text-align:center;border:1px solid var(--bd);font-size:10px;font-weight:700}
+.ck-tbl td{border:1px solid var(--bd);padding:5px 4px;vertical-align:middle}
+.ro{width:27px;height:27px;border-radius:50%;border:1.5px solid var(--bd);background:var(--white);cursor:pointer;font-size:10px;font-weight:700;color:var(--txt2);display:flex;align-items:center;justify-content:center;transition:all .2s;margin:auto}
+.ro.s4{background:var(--lav3);color:#fff;border-color:var(--lav3)}
+.ro.s3{background:var(--lav2);color:#fff;border-color:var(--lav2)}
+.ro.s2{background:var(--rose2);color:#fff;border-color:var(--rose2)}
+.ro.s1{background:#bbb;color:#fff;border-color:#bbb}
+
+/* 지도안 리스트 */
+.li{background:var(--white);border:1px solid var(--bd);border-radius:11px;padding:12px;margin-bottom:8px;box-shadow:var(--sh)}
+
+/* PDF 뷰어 */
+.pdf-viewer-wrap{background:#555;border-radius:10px;overflow:hidden;margin-top:8px}
+.pdf-viewer-toolbar{display:flex;align-items:center;justify-content:space-between;background:#333;padding:7px 10px}
+.pdf-viewer-toolbar span{color:#ddd;font-size:11px}
+.pdf-viewer-toolbar button{background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;font-family:inherit}
+#pdf-canvas{display:block;width:100%;height:auto}
+
+/* 파일 업로드 존 */
+.upload-zone{border:2px dashed var(--lav2);border-radius:11px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--lav)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--lav3);background:#E8E0FF}
+.upload-zone input{display:none}
+
+/* 통계 */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:11px}
+.stat-c{border-radius:11px;padding:11px 6px;text-align:center}
+.stat-n{font-size:20px;font-weight:700}
+.stat-l{font-size:10px;color:var(--txt2);margin-top:2px}
+
+/* 참관록 카드 */
+.obs-card{background:var(--white);border:1px solid var(--bd);border-radius:11px;padding:11px;margin-bottom:7px;box-shadow:var(--sh)}
+.obs-type-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;margin-top:3px}
+.tag-parent{background:var(--rose);color:var(--rose3)}
+.tag-peer{background:var(--amber);color:var(--amber3)}
+
+/* QR */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:6px}
+.qr-box{width:180px;height:180px;background:#fff;border-radius:14px;border:3px solid var(--lav3);display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 6px 24px rgba(124,84,192,0.18)}
+.qr-url{font-size:10px;color:var(--txt2);margin-top:8px;word-break:break-all;text-align:center;background:var(--lav);padding:7px 10px;border-radius:8px;width:100%}
+
+/* 알림 */
+.notice{background:linear-gradient(135deg,var(--rose),var(--lav));border-radius:11px;padding:13px;border:1px dashed var(--rose2);margin-bottom:10px}
+
+/* 페이지·오버레이 */
+.pg{display:none}.pg.on{display:block}
+.empty{text-align:center;padding:24px 16px;color:var(--txt3)}
+.empty i{font-size:36px;margin-bottom:8px;display:block}
+.overlay{position:fixed;inset:0;background:rgba(60,48,80,0.5);z-index:500;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:20px;width:92%;max-width:380px;box-shadow:0 8px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+
+/* 토스트 */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(12px);background:rgba(60,48,80,0.92);color:#fff;padding:8px 16px;border-radius:24px;font-size:12px;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 로딩 */
+.loading{position:fixed;inset:0;background:linear-gradient(135deg,#F0B8CE,#C8A8E8,#A8C8F0);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:900;transition:opacity .4s}
+.loading.hide{opacity:0;pointer-events:none}
+.spin{width:30px;height:30px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-top:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 설정 화면 */
+.setup{position:fixed;inset:0;background:var(--cream);z-index:800;overflow-y:auto;padding:20px 14px;display:none}
+.setup.show{display:block}
+.s-card{background:var(--white);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:11px}
+.s-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--lav3);color:#fff;font-size:11px;font-weight:700;margin-right:6px;flex-shrink:0}
+.s-title{font-size:13px;font-weight:700;display:flex;align-items:center;margin-bottom:7px}
+.s-desc{font-size:12px;color:var(--txt2);line-height:1.9}
+.code{background:#1E1E2E;color:#CDD6F4;border-radius:8px;padding:10px;font-size:10px;font-family:monospace;margin-top:7px;line-height:1.6;overflow-x:auto;white-space:pre}
+
+/* 인쇄 */
+@media print{.nav,.hdr,.mode-btn,.btn,.overlay,.toast,.loading,.setup{display:none!important}.app{height:auto}.body{padding:0;overflow:visible}.pg{display:none!important}.pg.print-show{display:block!important}}
+</style>
+</head>
+<body>
+
+<!-- 로딩 -->
+<div class="loading" id="loading">
+  <div style="font-size:20px;font-weight:700;color:#fff">🌸 수업 참관록</div>
+  <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:4px" id="loading-msg">데이터 불러오는 중...</div>
+  <div class="spin"></div>
+</div>
+
+<!-- JSONBin 설정 -->
+<div class="setup" id="setup">
+  <div style="max-width:440px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:24px">🗄️</div>
+      <div style="font-size:17px;font-weight:700;color:var(--lav3);margin-top:4px">JSONBin.io 연결</div>
+      <div style="font-size:11px;color:var(--txt2);margin-top:4px">API 키 하나로 모든 기기 실시간 공유</div>
+    </div>
+    <div class="s-card">
+      <div class="s-title"><span class="s-num">1</span>무료 가입</div>
+      <div class="s-desc"><a href="https://jsonbin.io" target="_blank" style="color:var(--lav3);font-weight:700">jsonbin.io</a> → Sign Up → Google 계정 1초 가입</div>
+    </div>
+    <div class="s-card">
+      <div class="s-title"><span class="s-num">2</span>API 키 복사</div>
+      <div class="s-desc">프로필 → <b>API Keys</b> → <b>X-Master-Key</b> 복사<div class="code">$2a$10$abcdefghijklmnopqrstuuu...</div></div>
+    </div>
+    <div class="s-card">
+      <div class="s-title"><span class="s-num">3</span>붙여넣기</div>
+      <div class="fg" style="margin-top:6px"><input class="inp" id="setup-key" placeholder="$2a$10$..." style="font-family:monospace;font-size:11px"></div>
+      <button class="btn btn-pri btn-w" onclick="applyApiKey()"><i class="ti ti-plug"></i> 연결 및 시작</button>
+    </div>
+    <div style="background:var(--mint);border-radius:11px;padding:12px;font-size:11px;color:var(--mint3);line-height:1.8;margin-bottom:14px">
+      ✅ 무료 10,000회 · ✅ 설정은 이 기기에 저장 · ✅ 지속 재사용 가능
+    </div>
+    <button class="btn btn-sec btn-w" onclick="useOffline()"><i class="ti ti-device-laptop"></i> 이 기기에서만 사용</button>
+  </div>
+</div>
+
+<!-- 앱 -->
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="hdr-titles">
+        <div class="hdr-main" id="hdr-main">🌸 수업 참관록</div>
+        <div class="hdr-school" id="hdr-school">학교명 미설정</div>
+        <div class="hdr-date" id="hdr-date"></div>
+      </div>
+      <button class="mode-btn" onclick="openModal('mode-modal')">
+        <i class="ti ti-settings" style="font-size:12px"></i>
+        <span id="mode-label">참관자</span>
+      </button>
+    </div>
+    <div class="hdr-bottom">
+      <div class="hdr-badge" id="hdr-place">📍 장소 미설정</div>
+      <div class="conn-pill"><div class="dot" id="conn-dot"></div><span id="conn-txt">연결 중</span></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nb on"  onclick="goPage('home',this)"><i class="ti ti-home"></i>홈</button>
+    <button class="nb"     onclick="goPage('lessons',this)"><i class="ti ti-book"></i>지도안</button>
+    <button class="nb"     onclick="goPage('observe',this)"><i class="ti ti-pencil"></i>참관록</button>
+    <button class="nb" id="nb-admin" style="display:none" onclick="goPage('admin',this)"><i class="ti ti-shield"></i>관리</button>
+    <button class="nb"     onclick="goPage('qr',this)"><i class="ti ti-qrcode"></i>QR</button>
+  </nav>
+
+  <div class="body" id="main-body">
+
+    <!-- ═══ 홈 ═══ -->
+    <div class="pg on" id="pg-home">
+      <div class="notice" style="margin-top:0">
+        <div style="font-size:12px;font-weight:700;color:var(--rose3);margin-bottom:5px">📋 공개수업 안내</div>
+        <div style="font-size:11px;color:var(--txt2);line-height:2.1" id="home-notice"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-c" style="background:var(--lav)"><div class="stat-n" style="color:var(--lav3)" id="st-l">0</div><div class="stat-l">지도안</div></div>
+        <div class="stat-c" style="background:var(--rose)"><div class="stat-n" style="color:var(--rose3)" id="st-o">0</div><div class="stat-l">참관록</div></div>
+        <div class="stat-c" style="background:var(--mint)"><div class="stat-n" style="color:var(--mint3)" id="st-t">0</div><div class="stat-l">참여교사</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-clock"></i>수업 시간표</div>
+        <div id="home-sched"><div class="empty"><i class="ti ti-calendar-x"></i><p style="font-size:11px">등록된 수업이 없습니다</p></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ 지도안 ═══ -->
+    <div class="pg" id="pg-lessons">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
+        <div style="font-size:14px;font-weight:700">📚 지도안 목록</div>
+        <div id="lesson-add-btn" style="display:none">
+          <button class="btn btn-pri btn-sm" onclick="openModal('lesson-modal')"><i class="ti ti-plus"></i>등록</button>
+        </div>
+      </div>
+      <div id="lessons-list"><div class="empty"><i class="ti ti-book-off"></i><p style="font-size:11px">등록된 지도안이 없습니다</p></div></div>
+    </div>
+
+    <!-- ═══ 참관록 ═══ -->
+    <div class="pg" id="pg-observe">
+
+      <!-- 유형 선택 -->
+      <div id="ob-type-sel">
+        <div style="font-size:14px;font-weight:700;margin-bottom:12px;text-align:center">참관록 유형을 선택하세요</div>
+        <div class="type-grid">
+          <div class="type-btn" id="type-parent" onclick="selectType('parent')">
+            <div class="type-icon">👨‍👩‍👧</div>
+            <div class="type-label">학부모 참관록</div>
+            <div class="type-sub">공개수업일<br>학부모 참관용</div>
+          </div>
+          <div class="type-btn" id="type-peer" onclick="selectType('peer')">
+            <div class="type-icon">👩‍🏫</div>
+            <div class="type-label">동료장학 참관록</div>
+            <div class="type-sub">교원 상호<br>수업 참관용</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 스텝 1 -->
+      <div id="ob-s1" style="display:none">
+        <div class="step-bar"><div class="sd on"></div><div class="sd"></div><div class="sd"></div></div>
+        <div class="card">
+          <div class="card-hd"><i class="ti ti-user-circle"></i>참관자 정보</div>
+          <!-- 배너: JS로 삽입 -->
+          <div id="ob-banner"></div>
+          <div class="fg"><label class="lbl">참관 수업 선택</label>
+            <select class="inp sel" id="ob-lesson-sel"><option value="">수업을 선택하세요</option></select>
+          </div>
+          <div class="fg"><label class="lbl">참관 일시</label><input class="inp" id="ob-date" type="date"></div>
+          <div class="fg"><label class="lbl">교시</label>
+            <select class="inp sel" id="ob-period"><option value="">교시 선택</option>
+              <option>1교시</option><option>2교시</option><option>3교시</option>
+              <option>4교시</option><option>5교시</option><option>6교시</option>
+            </select>
+          </div>
+          <!-- 학부모: 학부모명 / 동료: 참관자명+소속 -->
+          <div id="ob-field-parent">
+            <div class="fg"><label class="lbl">학부모명 *</label><input class="inp" id="ob-pname" placeholder="홍길동"></div>
+            <div class="fg"><label class="lbl">자녀 학년·반 *</label>
+              <div class="grid2">
+                <select class="inp sel" id="ob-grade"><option value="">학년</option>
+                  <option>1학년</option><option>2학년</option><option>3학년</option>
+                  <option>4학년</option><option>5학년</option><option>6학년</option>
+                </select>
+                <select class="inp sel" id="ob-cls"><option value="">반</option>
+                  <option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div id="ob-field-peer" style="display:none">
+            <div class="fg"><label class="lbl">참관자 성명 *</label><input class="inp" id="ob-tname" placeholder="홍길동"></div>
+            <div class="fg"><label class="lbl">소속 학교·학년</label><input class="inp" id="ob-belong" placeholder="○○초 3학년 담임"></div>
+          </div>
+          <button class="btn btn-pri btn-w" onclick="obNext(1)">다음 <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- 스텝 2 -->
+      <div id="ob-s2" style="display:none">
+        <div class="step-bar"><div class="sd"></div><div class="sd on"></div><div class="sd"></div></div>
+        <div class="card">
+          <div class="card-hd"><i class="ti ti-clipboard-check"></i>학습 태도 평가</div>
+          <div style="font-size:10px;color:var(--txt2);background:var(--peach);padding:8px 10px;border-radius:8px;margin-bottom:10px">
+            📋 해당되는 번호에 표시해 주십시오.<br>
+            <b>④ 매우 그렇다 · ③ 보통이다 · ② 그렇지 않다 · ① 전혀 그렇지 않다</b>
+          </div>
+          <table class="ck-tbl">
+            <thead><tr>
+              <th style="width:20px">No</th>
+              <th style="text-align:left;padding-left:6px">평 가 항 목</th>
+              <th style="width:30px">④</th><th style="width:30px">③</th>
+              <th style="width:30px">②</th><th style="width:30px">①</th>
+            </tr></thead>
+            <tbody id="ck-body"></tbody>
+          </table>
+          <div class="grid2" style="margin-top:8px">
+            <button class="btn btn-sec" onclick="obBack(2)"><i class="ti ti-arrow-left"></i> 이전</button>
+            <button class="btn btn-pri" onclick="obNext(2)">다음 <i class="ti ti-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 스텝 3 -->
+      <div id="ob-s3" style="display:none">
+        <div class="step-bar"><div class="sd"></div><div class="sd"></div><div class="sd on"></div></div>
+        <div class="card">
+          <div class="card-hd"><i class="ti ti-message-heart"></i>참관 소감</div>
+          <div class="fg"><label class="lbl">참관 소감 *</label>
+            <textarea class="inp" id="ob-comment" rows="7" placeholder="수업을 참관하시면서 느끼신 점과 소감을 자유롭게 적어주세요."></textarea>
+          </div>
+          <!-- 동료장학 추가 항목 -->
+          <div id="peer-extra" style="display:none">
+            <div class="fg"><label class="lbl">수업의 강점</label>
+              <textarea class="inp" id="ob-strength" rows="3" placeholder="인상적이었던 수업 장면, 교수법, 학생 반응 등"></textarea>
+            </div>
+            <div class="fg"><label class="lbl">개선 제안 (선택)</label>
+              <textarea class="inp" id="ob-suggest" rows="3" placeholder="더 나아지면 좋겠다고 생각하는 부분"></textarea>
+            </div>
+          </div>
+          <div class="grid2">
+            <button class="btn btn-sec" onclick="obBack(3)"><i class="ti ti-arrow-left"></i> 이전</button>
+            <button class="btn btn-pri" id="submit-btn" onclick="submitObs()"><i class="ti ti-send"></i> 제출</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 완료 -->
+      <div id="ob-done" style="display:none;text-align:center;padding:48px 20px">
+        <div style="font-size:50px;margin-bottom:14px" id="done-icon">🌸</div>
+        <div style="font-size:18px;font-weight:700;color:var(--lav3);margin-bottom:8px">제출 완료!</div>
+        <div style="font-size:12px;color:var(--txt2);line-height:1.9">참관록이 성공적으로 제출되었습니다.<br>소중한 의견 감사드립니다.</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:18px">
+          <button class="btn btn-sec" onclick="resetObs()">새 참관록 작성</button>
+          <button class="btn btn-out" onclick="goPage('home',document.querySelector('.nb'))">홈으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 관리자 ═══ -->
+    <div class="pg" id="pg-admin">
+      <div style="font-size:14px;font-weight:700;margin-bottom:11px">🔐 관리자 메뉴</div>
+
+      <!-- 헤더 정보 편집 -->
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-edit"></i>헤더 정보 편집 <span style="font-size:10px;color:var(--txt3);font-weight:400;margin-left:4px">— 모든 화면에 즉시 반영</span></div>
+        <div class="fg"><label class="lbl">제목 (행사명)</label><input class="inp" id="ed-title" placeholder="2026학년도 공개수업의 날"></div>
+        <div class="fg"><label class="lbl">학교명</label><input class="inp" id="ed-school" placeholder="○○초등학교"></div>
+        <div class="fg"><label class="lbl">날짜</label><input class="inp" id="ed-date" placeholder="2026년 5월 29일(금)"></div>
+        <div class="fg"><label class="lbl">장소</label><input class="inp" id="ed-place" placeholder="각 학급 교실"></div>
+        <div class="fg"><label class="lbl">안내 메시지</label><textarea class="inp" id="ed-msg" rows="2" placeholder="추가 안내사항"></textarea></div>
+        <button class="btn btn-pri btn-w" onclick="saveInfo()"><i class="ti ti-device-floppy"></i> 저장 — 전체 기기 즉시 반영</button>
+      </div>
+
+      <!-- 참관록 취합 -->
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-files"></i>제출된 참관록 (<span id="obs-count">0</span>건)</div>
+        <!-- 필터 -->
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button class="btn btn-sm" id="f-all"    style="flex:1;background:var(--lav);color:var(--lav3);border:1.5px solid var(--lav3)"  onclick="filterObs('all')">전체</button>
+          <button class="btn btn-sm" id="f-parent" style="flex:1;background:var(--rose);color:var(--rose3);border:1.5px solid var(--bd)"  onclick="filterObs('parent')">👨‍👩‍👧 학부모</button>
+          <button class="btn btn-sm" id="f-peer"   style="flex:1;background:var(--amber);color:var(--amber3);border:1.5px solid var(--bd)" onclick="filterObs('peer')">👩‍🏫 동료장학</button>
+        </div>
+        <div id="admin-obs-list"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px">
+          <button class="btn btn-grn" onclick="exportAllPDF()"><i class="ti ti-file-type-pdf"></i> 전체 PDF</button>
+          <button class="btn btn-sec" onclick="exportTeacherPDF()"><i class="ti ti-user-check"></i> 교사별 PDF</button>
+        </div>
+      </div>
+
+      <!-- 지도안 관리 -->
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-book-2"></i>지도안 등록·관리</div>
+        <button class="btn btn-sec btn-w" style="margin-bottom:9px" onclick="openModal('lesson-modal')"><i class="ti ti-plus"></i> 지도안 등록</button>
+        <div id="admin-lesson-list"></div>
+      </div>
+
+      <!-- 비밀번호·설정 -->
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-lock"></i>비밀번호 변경</div>
+        <div class="grid2" style="margin-bottom:8px">
+          <div><label class="lbl">새 비밀번호</label><input class="inp" id="new-pw" type="password"></div>
+          <div><label class="lbl">확인</label><input class="inp" id="new-pw2" type="password"></div>
+        </div>
+        <button class="btn btn-out btn-w" onclick="changePw()"><i class="ti ti-key"></i> 변경</button>
+      </div>
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-alert-triangle"></i>데이터 관리</div>
+        <div class="grid2">
+          <button class="btn btn-out" onclick="showSetup()"><i class="ti ti-plug"></i> 서버 재설정</button>
+          <button class="btn btn-red" onclick="clearAllObs()"><i class="ti ti-trash"></i> 참관록 삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ QR ═══ -->
+    <div class="pg" id="pg-qr">
+      <div style="font-size:14px;font-weight:700;margin-bottom:11px">📱 QR 안내</div>
+      <!-- QR 유형 탭 -->
+      <div style="display:flex;gap:6px;margin-bottom:11px">
+        <button class="btn btn-sm" id="qt-all"    style="flex:1;background:var(--lav);color:var(--lav3);border:1.5px solid var(--lav3)" onclick="switchQRMode('all')">전체 접속</button>
+        <button class="btn btn-sm" id="qt-parent" style="flex:1;background:var(--white);color:var(--txt2);border:1.5px solid var(--bd)" onclick="switchQRMode('parent')">👨‍👩‍👧 학부모</button>
+        <button class="btn btn-sm" id="qt-peer"   style="flex:1;background:var(--white);color:var(--txt2);border:1.5px solid var(--bd)" onclick="switchQRMode('peer')">👩‍🏫 동료장학</button>
+      </div>
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-qrcode"></i>QR 코드</div>
+        <div class="qr-wrap">
+          <div class="qr-box" id="qr-box"></div>
+          <div class="qr-url" id="qr-url">생성 중...</div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <button class="btn btn-sec" onclick="genQR()"><i class="ti ti-refresh"></i> 재생성</button>
+          <button class="btn btn-pri" onclick="shareLink()"><i class="ti ti-share"></i> 공유</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><i class="ti ti-news"></i>안내문 미리보기</div>
+        <div class="notice">
+          <div style="font-size:14px;font-weight:700;color:var(--rose3);text-align:center;margin-bottom:6px" id="qr-ttl">공개수업 안내</div>
+          <div style="font-size:11px;color:var(--txt2);line-height:2;text-align:center" id="qr-body">로딩 중...</div>
+        </div>
+        <button class="btn btn-out btn-w" onclick="window.print()"><i class="ti ti-printer"></i> 안내문 인쇄</button>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<!-- 지도안 등록 모달 -->
+<div class="overlay" id="lesson-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-file-plus" style="color:var(--lav3)"></i>지도안 등록</div>
+    <div class="fg"><label class="lbl">담당 교사 *</label><input class="inp" id="lf-teacher" placeholder="예: 김○○"></div>
+    <div class="fg"><label class="lbl">학년·반 *</label>
+      <div class="grid2">
+        <select class="inp sel" id="lf-grade"><option value="">학년</option>
+          <option>1학년</option><option>2학년</option><option>3학년</option>
+          <option>4학년</option><option>5학년</option><option>6학년</option>
+        </select>
+        <select class="inp sel" id="lf-cls"><option value="">반</option>
+          <option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="lbl">교과 *</label>
+      <select class="inp sel" id="lf-subject"><option value="">교과</option>
+        <option>국어</option><option>수학</option><option>사회</option><option>과학</option>
+        <option>도덕</option><option>음악</option><option>미술</option><option>체육</option>
+        <option>영어</option><option>실과</option><option>창체</option>
+      </select>
+    </div>
+    <div class="fg"><label class="lbl">단원·제재 *</label><input class="inp" id="lf-unit" placeholder="예: 3. 마음을 나누며 대화해요"></div>
+    <div class="fg"><label class="lbl">학습 목표</label><textarea class="inp" id="lf-goal" rows="2" placeholder="이 차시의 학습 목표"></textarea></div>
+    <div class="fg"><label class="lbl">수업 시간·장소</label>
+      <div class="grid2">
+        <input class="inp" id="lf-time" type="time" value="09:00">
+        <select class="inp sel" id="lf-room"><option>해당 교실</option><option>음악실</option><option>과학실</option><option>체육관</option><option>컴퓨터실</option><option>미술실</option></select>
+      </div>
+    </div>
+    <!-- PDF 업로드 -->
+    <div class="fg">
+      <label class="lbl">지도안 PDF 파일 (선택)</label>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('pdf-file-inp').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <input type="file" id="pdf-file-inp" accept="application/pdf" onchange="handlePdfSelect(event)">
+        <i class="ti ti-cloud-upload" style="font-size:28px;color:var(--lav3);display:block;margin-bottom:6px"></i>
+        <div style="font-size:12px;font-weight:600;color:var(--lav3)">클릭 또는 드래그로 PDF 업로드</div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:3px">최대 5MB · PDF만 가능</div>
+      </div>
+      <div id="pdf-preview-name" style="font-size:11px;color:var(--mint3);margin-top:5px;display:none"></div>
+    </div>
+    <div class="grid2">
+      <button class="btn btn-sec" onclick="closeModal('lesson-modal');clearPdfInput()">취소</button>
+      <button class="btn btn-pri" onclick="saveLesson()"><i class="ti ti-check"></i> 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF 뷰어 모달 -->
+<div class="overlay" id="pdf-viewer-modal">
+  <div class="modal" style="width:96%;max-width:420px;padding:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div style="font-size:13px;font-weight:700" id="pdf-viewer-title">지도안</div>
+      <button class="btn btn-sm btn-sec" onclick="closeModal('pdf-viewer-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="pdf-viewer-wrap">
+      <div class="pdf-viewer-toolbar">
+        <button onclick="pdfPrevPage()">◀</button>
+        <span id="pdf-page-info">1 / 1</span>
+        <button onclick="pdfNextPage()">▶</button>
+      </div>
+      <canvas id="pdf-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 모드 선택 -->
+<div class="overlay" id="mode-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-shield-lock" style="color:var(--lav3)"></i>접속 모드</div>
+    <button class="btn btn-sec btn-w" style="margin-bottom:8px" onclick="setMode('visitor');closeModal('mode-modal')"><i class="ti ti-user"></i> 참관자 모드</button>
+    <button class="btn btn-out btn-w" onclick="closeModal('mode-modal');openModal('pw-modal')"><i class="ti ti-shield"></i> 관리자 로그인</button>
+    <button class="btn" style="width:100%;margin-top:8px;background:none;color:var(--txt3);font-size:12px" onclick="closeModal('mode-modal')">취소</button>
+  </div>
+</div>
+
+<!-- 비밀번호 -->
+<div class="overlay" id="pw-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-lock" style="color:var(--lav3)"></i>관리자 비밀번호</div>
+    <div class="fg"><input class="inp" id="pw-inp" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')checkPw()"></div>
+    <div style="font-size:10px;color:var(--txt3);margin-bottom:11px">기본: 1234</div>
+    <div class="grid2">
+      <button class="btn btn-sec" onclick="closeModal('pw-modal')">취소</button>
+      <button class="btn btn-pri" onclick="checkPw()"><i class="ti ti-login"></i> 로그인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 참관록 상세 -->
+<div class="overlay" id="obs-modal">
+  <div class="modal" style="width:96%">
+    <div class="modal-title"><i class="ti ti-clipboard" style="color:var(--lav3)"></i>참관록 상세</div>
+    <div id="obs-detail"></div>
+    <div class="grid2" style="margin-top:11px">
+      <button class="btn btn-sec" onclick="closeModal('obs-modal')">닫기</button>
+      <button class="btn btn-pri" onclick="printObs()"><i class="ti ti-printer"></i> PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PDF.js for viewer -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ══════════════════════════════════════════════
+//  HWP 원본 체크리스트 (학부모·동료 공통)
+// ══════════════════════════════════════════════
+const CK_PARENT=[
+  {sec:'자녀의 학습 준비도 및 학습 활동',items:[
+    '내 자녀는 선생님의 말씀에 귀 기울여 듣습니까?',
+    '내 자녀는 교사와 눈 맞춤을 하며 주의 집중을 잘하고 있습니까?',
+    '교사의 안내와 지시에 적절히 따릅니까?',
+    '학습에 임하는 태도가 능동적입니까?',
+    '내 자녀는 학습 시 자신의 생각을 적극적으로 발표합니까?',
+    '바른 자세를 유지하며 스스로 학습 활동에 참여하고 있습니까?',
+    '기본 학습 자료와 학습 도구가 준비되어 있습니까?'
+  ]},
+  {sec:'자녀의 사회 적응도',items:[
+    '친구가 발표할 때 귀 기울여 경청합니까?',
+    '학습 활동 시 타인을 배려하며 협동합니까?',
+    '친구의 발표 시 격려하며 협동합니까?'
+  ]}
+];
+const CK_PEER=[
+  {sec:'교수·학습 설계',items:[
+    '학습 목표가 명확하게 제시되었습니까?',
+    '학생 수준과 흥미를 고려한 교수·학습 자료를 활용하였습니까?',
+    '도입·전개·정리의 흐름이 자연스럽게 연결되었습니까?'
+  ]},
+  {sec:'교수·학습 실행',items:[
+    '교사의 발문이 학생의 사고를 촉진하였습니까?',
+    '학생 참여 중심의 활동이 적절히 이루어졌습니까?',
+    '다양한 교수 방법 및 매체를 효과적으로 활용하였습니까?',
+    '학생 개개인에 대한 적절한 피드백이 이루어졌습니까?'
+  ]},
+  {sec:'학급 경영 및 분위기',items:[
+    '학습에 적합한 교실 환경이 조성되었습니까?',
+    '학생들이 자유롭게 의견을 표현할 수 있는 분위기였습니까?',
+    '수업 시간이 효율적으로 관리되었습니까?'
+  ]}
+];
+
+// ══════════════════════════════════════════════
+//  앱 상태
+// ══════════════════════════════════════════════
+const APP={
+  mode:'visitor', adminPw:'1234', online:false,
+  apiKey:'', binId:'',
+  info:{title:'수업 참관록', school:'', date:'', place:'', msg:''},
+  lessons:[], observations:[], ckAns:{},
+  obsType:'parent',      // 현재 작성 중 유형
+  currentObsId:null,
+  qrMode:'all',          // all|parent|peer
+  obsFilter:'all',       // all|parent|peer
+  pdfDoc:null, pdfPage:1,
+  pendingPdfB64:null, pendingPdfName:null
+};
+
+// ══════════════════════════════════════════════
+//  LocalStorage
+// ══════════════════════════════════════════════
+const LS={
+  s(k,v){try{localStorage.setItem('obs_'+k,JSON.stringify(v));}catch(e){}},
+  g(k,d){try{const v=localStorage.getItem('obs_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+};
+
+// ══════════════════════════════════════════════
+//  JSONBin API
+// ══════════════════════════════════════════════
+const BASE='https://api.jsonbin.io/v3/b';
+async function jbGet(id){
+  const r=await fetch(`${BASE}/${id}?meta=false`,{headers:{'X-Master-Key':APP.apiKey}});
+  if(!r.ok)throw new Error('GET '+r.status);
+  return r.json();
+}
+async function jbPut(id,data){
+  const r=await fetch(`${BASE}/${id}`,{method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':APP.apiKey},
+    body:JSON.stringify(data)});
+  if(!r.ok)throw new Error('PUT '+r.status);
+}
+async function jbCreate(data){
+  const r=await fetch(BASE,{method:'POST',
+    headers:{'Content-Type':'application/json','X-Master-Key':APP.apiKey,
+             'X-Bin-Name':'school-obs','X-Bin-Private':'false'},
+    body:JSON.stringify(data)});
+  if(!r.ok)throw new Error('CREATE '+r.status);
+  const j=await r.json(); return j.metadata.id;
+}
+
+function emptyStore(){
+  return{info:APP.info,lessons:[],observations:[],adminPw:'1234'};
+}
+
+async function pull(){
+  if(!APP.apiKey||!APP.binId)return;
+  try{
+    const d=await jbGet(APP.binId);
+    if(d.info)APP.info=d.info;
+    if(d.lessons)APP.lessons=d.lessons;
+    if(d.observations)APP.observations=d.observations;
+    if(d.adminPw)APP.adminPw=d.adminPw;
+    setOnline(true); renderAll();
+  }catch(e){setOnline(false);}
+}
+
+async function push(){
+  if(!APP.apiKey||!APP.binId){lsFallback();return;}
+  try{
+    await jbPut(APP.binId,{info:APP.info,lessons:APP.lessons,observations:APP.observations,adminPw:APP.adminPw});
+    setOnline(true);
+  }catch(e){setOnline(false);lsFallback();}
+}
+function lsFallback(){LS.s('info',APP.info);LS.s('lessons',APP.lessons);LS.s('observations',APP.observations);}
+
+setInterval(()=>{if(APP.apiKey&&APP.binId)pull();},30000);
+
+function setOnline(v){
+  APP.online=v;
+  const d=document.getElementById('conn-dot'),t=document.getElementById('conn-txt');
+  if(d)d.className='dot '+(v?'on':'off');
+  if(t)t.textContent=v?'서버 연결됨':'오프라인';
+}
+
+// ══════════════════════════════════════════════
+//  초기화
+// ══════════════════════════════════════════════
+async function init(){
+  APP.apiKey=LS.g('apiKey','');
+  APP.binId=LS.g('binId','');
+  if(!APP.apiKey){hideLoading();showSetup();return;}
+  if(!APP.binId){
+    setLMsg('저장소 생성 중...');
+    try{
+      const id=await jbCreate(emptyStore());
+      APP.binId=id;LS.s('binId',id);setOnline(true);
+    }catch(e){setOnline(false);}
+  }else{
+    setLMsg('데이터 불러오는 중...');
+    await pull();
+  }
+  if(!APP.online){
+    const i=LS.g('info',null),l=LS.g('lessons',[]),o=LS.g('observations',[]);
+    if(i)APP.info=i;if(l.length)APP.lessons=l;if(o.length)APP.observations=o;
+  }
+  hideLoading();renderAll();buildCk();genQR();
+
+  // URL 파라미터로 참관 유형 자동 선택
+  const p=new URLSearchParams(location.search).get('type');
+  if(p==='parent'||p==='peer'){
+    goPage('observe',null);selectType(p);
+  }
+}
+function setLMsg(m){const e=document.getElementById('loading-msg');if(e)e.textContent=m;}
+function hideLoading(){const e=document.getElementById('loading');e.classList.add('hide');setTimeout(()=>e.style.display='none',400);}
+function showSetup(){document.getElementById('setup').classList.add('show');}
+function hideSetup(){document.getElementById('setup').classList.remove('show');}
+
+async function applyApiKey(){
+  const k=document.getElementById('setup-key').value.trim();
+  if(!k){toast('❗ API 키를 입력해 주세요');return;}
+  APP.apiKey=k;LS.s('apiKey',k);APP.binId='';LS.s('binId','');
+  hideSetup();
+  document.getElementById('loading').style.display='flex';
+  document.getElementById('loading').classList.remove('hide');
+  setLMsg('저장소 만드는 중...');
+  try{
+    const id=await jbCreate(emptyStore());
+    APP.binId=id;LS.s('binId',id);setOnline(true);toast('✅ JSONBin 연결 완료!');
+  }catch(e){toast('❌ 연결 실패 — API 키 확인');setOnline(false);showSetup();}
+  hideLoading();renderAll();buildCk();genQR();
+}
+function useOffline(){
+  hideSetup();
+  APP.info=LS.g('info',APP.info);APP.lessons=LS.g('lessons',[]);
+  APP.observations=LS.g('observations',[]);APP.adminPw=LS.g('adminPw','1234');
+  setOnline(false);hideLoading();renderAll();buildCk();genQR();
+}
+
+// ══════════════════════════════════════════════
+//  PDF 업로드 처리
+// ══════════════════════════════════════════════
+function handleDrop(e){
+  e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];if(f&&f.type==='application/pdf')readPdf(f);else toast('❗ PDF 파일만 가능합니다');
+}
+function handlePdfSelect(e){const f=e.target.files[0];if(f)readPdf(f);}
+function readPdf(file){
+  if(file.size>5*1024*1024){toast('❗ 5MB 이하 파일만 가능합니다');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const b64=ev.target.result.split(',')[1];
+    APP.pendingPdfB64=b64;APP.pendingPdfName=file.name;
+    const el=document.getElementById('pdf-preview-name');
+    el.textContent='📎 '+file.name;el.style.display='block';
+    toast('✅ PDF 첨부됨: '+file.name);
+  };reader.readAsDataURL(file);
+}
+function clearPdfInput(){
+  APP.pendingPdfB64=null;APP.pendingPdfName=null;
+  document.getElementById('pdf-file-inp').value='';
+  const el=document.getElementById('pdf-preview-name');
+  el.style.display='none';el.textContent='';
+}
+
+// ══════════════════════════════════════════════
+//  PDF 뷰어
+// ══════════════════════════════════════════════
+async function openPdfViewer(lesson){
+  if(!lesson.pdfB64){toast('첨부된 지도안 PDF가 없습니다');return;}
+  document.getElementById('pdf-viewer-title').textContent=lesson.teacher+' — '+lesson.subject;
+  const bytes=atob(lesson.pdfB64);
+  const arr=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i);
+  APP.pdfDoc=await pdfjsLib.getDocument({data:arr}).promise;
+  APP.pdfPage=1;renderPdfPage();
+  openModal('pdf-viewer-modal');
+}
+async function renderPdfPage(){
+  if(!APP.pdfDoc)return;
+  const page=await APP.pdfDoc.getPage(APP.pdfPage);
+  const canvas=document.getElementById('pdf-canvas');
+  const ctx=canvas.getContext('2d');
+  const vp=page.getViewport({scale:window.devicePixelRatio||1.5});
+  canvas.width=vp.width;canvas.height=vp.height;
+  canvas.style.width='100%';canvas.style.height='auto';
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  document.getElementById('pdf-page-info').textContent=APP.pdfPage+' / '+APP.pdfDoc.numPages;
+}
+function pdfPrevPage(){if(APP.pdfPage>1){APP.pdfPage--;renderPdfPage();}}
+function pdfNextPage(){if(APP.pdfDoc&&APP.pdfPage<APP.pdfDoc.numPages){APP.pdfPage++;renderPdfPage();}}
+
+// ══════════════════════════════════════════════
+//  체크리스트
+// ══════════════════════════════════════════════
+function buildCk(type){
+  const list=type==='peer'?CK_PEER:CK_PARENT;
+  const tb=document.getElementById('ck-body');
+  let n=1,h='';
+  list.forEach(({sec,items})=>{
+    h+=`<tr><td colspan="6" style="background:linear-gradient(90deg,var(--lav),var(--rose));padding:6px 8px;font-size:10px;font-weight:700;color:var(--lav3)">📌 ${sec}</td></tr>`;
+    items.forEach(item=>{
+      const i=n++;
+      h+=`<tr>
+        <td style="text-align:center;font-size:10px;font-weight:700;color:var(--lav3);width:20px">${i}</td>
+        <td style="font-size:10px;line-height:1.5;color:var(--txt);padding:5px 4px">${item}</td>
+        ${[4,3,2,1].map(v=>`<td style="text-align:center;padding:3px 2px">
+          <div class="ro" id="r${i}-${v}" onclick="setR(${i},${v})">${v}</div>
+        </td>`).join('')}
+      </tr>`;
+    });
+  });
+  tb.innerHTML=h;APP.ckAns={};
+}
+function setR(n,v){
+  APP.ckAns[n]=v;
+  [4,3,2,1].forEach(x=>{
+    const b=document.getElementById(`r${n}-${x}`);
+    if(b)b.className='ro'+(x===v?` s${v}`:'');
+  });
+}
+
+// ══════════════════════════════════════════════
+//  렌더링
+// ══════════════════════════════════════════════
+const SC={국어:'b-rose',수학:'b-sky',사회:'b-lav',과학:'b-mint',음악:'b-rose',미술:'b-lav',체육:'b-mint',영어:'b-sky',도덕:'b-lav',실과:'b-mint',창체:'b-sky'};
+
+function renderAll(){renderHdr();renderHome();renderStats();renderLessons();renderAdminLessons();renderAdminObs();renderQRNotice();fillAdminForm();}
+
+function renderHdr(){
+  const i=APP.info;
+  document.getElementById('hdr-main').textContent='🌸 '+(i.title||'수업 참관록');
+  document.getElementById('hdr-school').textContent=i.school||'학교명 미설정';
+  document.getElementById('hdr-date').textContent=i.date||'';
+  document.getElementById('hdr-place').textContent='📍 '+(i.place||'장소 미설정');
+}
+function renderHome(){
+  const i=APP.info;
+  document.getElementById('home-notice').innerHTML=
+    `📌 행사명: ${i.title||'미설정'}<br>📌 학교명: ${i.school||'미설정'}<br>📌 일 시: ${i.date||'미설정'}<br>📌 장 소: ${i.place||'미설정'}${i.msg?'<br>📌 안내: '+i.msg:''}`;
+  const el=document.getElementById('home-sched');
+  if(!APP.lessons.length){el.innerHTML='<div class="empty"><i class="ti ti-calendar-x"></i><p style="font-size:11px">등록된 수업이 없습니다</p></div>';return;}
+  el.innerHTML=[...APP.lessons].sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(l=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:9px;background:var(--lav);border-radius:9px;margin-bottom:6px">
+      <div style="font-size:11px;font-weight:700;color:var(--lav3);min-width:36px">${l.time||''}</div>
+      <div style="flex:1">
+        <div style="font-size:11px;font-weight:600">${l.grade} ${l.cls} <span class="badge ${SC[l.subject]||'b-lav'}">${l.subject}</span></div>
+        <div style="font-size:10px;color:var(--txt2)">${l.teacher} · ${l.room||'교실'}</div>
+      </div>
+    </div>`).join('');
+}
+function renderStats(){
+  document.getElementById('st-l').textContent=APP.lessons.length;
+  document.getElementById('st-o').textContent=APP.observations.length;
+  document.getElementById('obs-count').textContent=APP.observations.length;
+  document.getElementById('st-t').textContent=[...new Set(APP.lessons.map(l=>l.teacher))].length;
+}
+function renderLessons(){
+  const el=document.getElementById('lessons-list');
+  document.getElementById('lesson-add-btn').style.display=APP.mode==='admin'?'block':'none';
+  if(!APP.lessons.length){el.innerHTML='<div class="empty"><i class="ti ti-book-off"></i><p style="font-size:11px">등록된 지도안이 없습니다</p></div>';return;}
+  el.innerHTML=APP.lessons.map(l=>`
+    <div class="li">
+      <div style="font-size:12px;font-weight:700">${l.teacher} — ${l.grade} ${l.cls}</div>
+      <div style="font-size:10px;color:var(--txt2);margin-top:3px"><span class="badge ${SC[l.subject]||'b-lav'}">${l.subject}</span> ⏰${l.time} 🏫${l.room||'교실'}</div>
+      <div style="font-size:11px;color:var(--txt2);margin-top:4px"><b>단원:</b> ${l.unit}</div>
+      ${l.goal?`<div style="font-size:10px;color:var(--txt3);margin-top:2px">🎯 ${l.goal}</div>`:''}
+      ${l.plan?`<div style="font-size:10px;background:var(--lav);padding:7px;border-radius:7px;margin-top:5px;line-height:1.6">${l.plan}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${l.pdfB64?`<button class="btn btn-sec btn-sm" onclick="openPdfViewer(APP.lessons.find(x=>x.id==='${l.id}'))"><i class="ti ti-file-type-pdf"></i> 지도안 보기</button>`:''}
+        ${APP.mode==='admin'?`<button class="btn btn-red btn-sm" onclick="delLesson('${l.id}')"><i class="ti ti-trash"></i> 삭제</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function renderAdminLessons(){
+  const el=document.getElementById('admin-lesson-list');
+  if(!APP.lessons.length){el.innerHTML='<div class="empty" style="padding:10px"><p style="font-size:11px">없음</p></div>';return;}
+  el.innerHTML=APP.lessons.map(l=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--lav);border-radius:9px;margin-bottom:5px">
+      <div style="font-size:11px"><b>${l.teacher}</b> ${l.grade}${l.cls} ${l.subject} ${l.time} ${l.pdfB64?'📎':''}</div>
+      <div style="display:flex;gap:4px">
+        ${l.pdfB64?`<button class="btn btn-sec btn-sm" onclick="openPdfViewer(APP.lessons.find(x=>x.id==='${l.id}'))"><i class="ti ti-eye"></i></button>`:''}
+        <button class="btn btn-red btn-sm" onclick="delLesson('${l.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+function renderAdminObs(){
+  const el=document.getElementById('admin-obs-list');
+  renderStats();
+  const list=APP.obsFilter==='all'?APP.observations:APP.observations.filter(o=>o.obsType===APP.obsFilter);
+  if(!list.length){el.innerHTML='<div class="empty" style="padding:12px"><i class="ti ti-inbox"></i><p style="font-size:11px">없음</p></div>';return;}
+  el.innerHTML=list.map(o=>`
+    <div class="obs-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:12px;font-weight:700">${o.name}</div>
+          <div style="font-size:10px;color:var(--txt2)">${o.belong||o.grade+' '+o.cls} · ${o.date||'-'} ${o.period||''}</div>
+          <div style="font-size:10px;color:var(--lav3)">${o.lesson?o.lesson.subject+'('+o.lesson.teacher+')':''}</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
+            <span class="obs-type-tag ${o.obsType==='peer'?'tag-peer':'tag-parent'}">${o.obsType==='peer'?'👩‍🏫 동료장학':'👨‍👩‍👧 학부모'}</span>
+            <span style="font-size:10px;color:var(--txt3)">평균 ${avg(o.ans)}점</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn btn-sec btn-sm" onclick="viewObs('${o.id}')"><i class="ti ti-eye"></i></button>
+          <button class="btn btn-red btn-sm" onclick="delObs('${o.id}')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderQRNotice(){
+  const i=APP.info;
+  document.getElementById('qr-ttl').textContent=i.title||'공개수업 안내';
+  document.getElementById('qr-body').innerHTML=`<b>${i.school||''}</b><br>📅 ${i.date||'일시 미정'}<br>📍 ${i.place||'장소 미정'}<br><br>${i.msg||'아래 QR코드를 스캔하시면<br>참관록을 작성하실 수 있습니다.'}`;
+}
+function fillAdminForm(){
+  const i=APP.info;
+  ['title','school','date','place','msg'].forEach(k=>{const e=document.getElementById('ed-'+k);if(e)e.value=i[k]||'';});
+}
+
+// ══════════════════════════════════════════════
+//  네비·모드
+// ══════════════════════════════════════════════
+function goPage(p,btn){
+  document.querySelectorAll('.pg').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  const pg=document.getElementById('pg-'+p);if(pg)pg.classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(p==='observe'){refreshSel();resetObsUI();}
+  if(p==='admin'){renderAdminObs();renderAdminLessons();}
+  if(p==='qr')genQR();
+}
+function checkPw(){
+  if(document.getElementById('pw-inp').value===APP.adminPw){
+    setMode('admin');closeModal('pw-modal');document.getElementById('pw-inp').value='';toast('🔐 관리자 로그인');
+  }else toast('❌ 비밀번호 오류');
+}
+function setMode(m){
+  APP.mode=m;const a=m==='admin';
+  document.getElementById('mode-label').textContent=a?'관리자':'참관자';
+  document.getElementById('nb-admin').style.display=a?'flex':'none';
+  document.getElementById('lesson-add-btn').style.display=a?'block':'none';
+  renderLessons();
+  if(!a)goPage('home',document.querySelector('.nb'));
+}
+async function changePw(){
+  const p1=document.getElementById('new-pw').value,p2=document.getElementById('new-pw2').value;
+  if(!p1){toast('❗ 입력하세요');return;}if(p1!==p2){toast('❗ 불일치');return;}
+  APP.adminPw=p1;await push();
+  document.getElementById('new-pw').value='';document.getElementById('new-pw2').value='';
+  toast('✅ 비밀번호 변경됨');
+}
+
+// ══════════════════════════════════════════════
+//  정보 저장
+// ══════════════════════════════════════════════
+async function saveInfo(){
+  APP.info={
+    title:document.getElementById('ed-title').value.trim(),
+    school:document.getElementById('ed-school').value.trim(),
+    date:document.getElementById('ed-date').value.trim(),
+    place:document.getElementById('ed-place').value.trim(),
+    msg:document.getElementById('ed-msg').value.trim()
+  };
+  await push();
+  renderHdr();renderHome();renderQRNotice();
+  toast(APP.online?'✅ 저장 완료 — 전체 기기 즉시 반영':'✅ 저장됨 (오프라인)');
+}
+
+// ══════════════════════════════════════════════
+//  지도안
+// ══════════════════════════════════════════════
+async function saveLesson(){
+  const t=document.getElementById('lf-teacher').value.trim();
+  const g=document.getElementById('lf-grade').value;
+  const c=document.getElementById('lf-cls').value;
+  const s=document.getElementById('lf-subject').value;
+  const u=document.getElementById('lf-unit').value.trim();
+  if(!t||!g||!c||!s||!u){toast('❗ 필수 항목을 입력하세요');return;}
+  const lesson={id:Date.now()+'',teacher:t,grade:g,cls:c,subject:s,unit:u,
+    goal:document.getElementById('lf-goal').value.trim(),
+    time:document.getElementById('lf-time').value,
+    room:document.getElementById('lf-room').value,
+    plan:''};
+  if(APP.pendingPdfB64){lesson.pdfB64=APP.pendingPdfB64;lesson.pdfName=APP.pendingPdfName;}
+  APP.lessons.push(lesson);
+  await push();closeModal('lesson-modal');clearPdfInput();
+  ['lf-teacher','lf-unit','lf-goal'].forEach(id=>document.getElementById(id).value='');
+  renderAll();toast('✅ 지도안 등록 완료'+(lesson.pdfB64?' (PDF 첨부)':''));
+}
+async function delLesson(id){
+  if(!confirm('삭제하시겠습니까?'))return;
+  APP.lessons=APP.lessons.filter(l=>l.id!==id);await push();renderAll();toast('🗑️ 삭제됨');
+}
+
+// ══════════════════════════════════════════════
+//  참관 유형 선택
+// ══════════════════════════════════════════════
+function selectType(type){
+  APP.obsType=type;
+  document.getElementById('ob-type-sel').style.display='none';
+  document.getElementById('ob-s1').style.display='block';
+  // 배너
+  const b=document.getElementById('ob-banner');
+  if(type==='parent'){
+    b.innerHTML=`<div class="banner banner-parent"><span class="banner-icon">👨‍👩‍👧</span> <b>학부모 참관록</b><br>바쁘신 중에도 공개수업에 참관해 주셔서 감사합니다.<br><span style="color:var(--lav3);font-weight:600">본 참관록은 학생 평가에 반영되지 않으며 수업 개선 자료로 활용됩니다.</span></div>`;
+    document.getElementById('ob-field-parent').style.display='block';
+    document.getElementById('ob-field-peer').style.display='none';
+  }else{
+    b.innerHTML=`<div class="banner banner-peer"><span class="banner-icon">👩‍🏫</span> <b>동료장학 참관록</b><br>수업을 참관하시고 동료 교사의 성장을 위한 솔직하고 따뜻한 의견을 남겨주세요.</div>`;
+    document.getElementById('ob-field-parent').style.display='none';
+    document.getElementById('ob-field-peer').style.display='block';
+  }
+  buildCk(type);
+  if(type==='peer')document.getElementById('peer-extra').style.display='block';
+  else document.getElementById('peer-extra').style.display='none';
+}
+
+function resetObsUI(){
+  document.getElementById('ob-type-sel').style.display='block';
+  ['ob-s1','ob-s2','ob-s3','ob-done'].forEach(id=>document.getElementById(id).style.display='none');
+}
+
+// ══════════════════════════════════════════════
+//  참관록 작성
+// ══════════════════════════════════════════════
+function refreshSel(){
+  const s=document.getElementById('ob-lesson-sel');
+  s.innerHTML='<option value="">수업을 선택하세요</option>'+
+    APP.lessons.map(l=>`<option value="${l.id}">${l.time} · ${l.grade}${l.cls} · ${l.subject} (${l.teacher})</option>`).join('');
+}
+function obNext(step){
+  if(step===1){
+    if(APP.obsType==='parent'){
+      if(!document.getElementById('ob-pname').value.trim()){toast('❗ 학부모명을 입력하세요');return;}
+      if(!document.getElementById('ob-grade').value){toast('❗ 학년을 선택하세요');return;}
+    }else{
+      if(!document.getElementById('ob-tname').value.trim()){toast('❗ 성명을 입력하세요');return;}
+    }
+  }
+  document.getElementById('ob-s'+step).style.display='none';
+  document.getElementById('ob-s'+(step+1)).style.display='block';
+  document.getElementById('main-body').scrollTop=0;
+}
+function obBack(step){
+  document.getElementById('ob-s'+step).style.display='none';
+  document.getElementById('ob-s'+(step-1)).style.display='block';
+  document.getElementById('main-body').scrollTop=0;
+}
+
+async function submitObs(){
+  const comment=document.getElementById('ob-comment').value.trim();
+  if(!comment){toast('❗ 참관 소감을 입력해 주세요');return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.innerHTML='<i class="ti ti-loader-2"></i> 제출 중...';
+  const lid=document.getElementById('ob-lesson-sel').value;
+  const lesson=APP.lessons.find(l=>l.id===lid)||null;
+  const isParent=APP.obsType==='parent';
+  const rec={
+    id:Date.now()+'',obsType:APP.obsType,
+    name:isParent?(document.getElementById('ob-pname').value.trim()):(document.getElementById('ob-tname').value.trim()),
+    grade:isParent?document.getElementById('ob-grade').value:'',
+    cls:isParent?document.getElementById('ob-cls').value:'',
+    belong:isParent?'':(document.getElementById('ob-belong').value.trim()),
+    date:document.getElementById('ob-date').value,
+    period:document.getElementById('ob-period').value,
+    lesson,ans:{...APP.ckAns},comment,
+    strength:document.getElementById('ob-strength').value.trim(),
+    suggest:document.getElementById('ob-suggest').value.trim(),
+    submittedAt:new Date().toLocaleString('ko-KR')
+  };
+  APP.observations.push(rec);
+  await push();
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-send"></i> 제출';
+  document.getElementById('ob-s3').style.display='none';
+  document.getElementById('ob-done').style.display='block';
+  document.getElementById('done-icon').textContent=isParent?'🌸':'✨';
+  document.getElementById('main-body').scrollTop=0;
+  renderStats();toast('🎉 참관록이 제출되었습니다!');
+}
+
+function resetObs(){
+  APP.ckAns={};
+  ['ob-pname','ob-tname','ob-belong','ob-comment','ob-strength','ob-suggest']
+    .forEach(id=>document.getElementById(id).value='');
+  ['ob-grade','ob-cls','ob-period'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ob-done').style.display='none';
+  resetObsUI();
+}
+
+function avg(a){
+  if(!a)return'-';const vs=Object.values(a).filter(v=>v>0);
+  if(!vs.length)return'-';
+  return(vs.reduce((s,v)=>s+v,0)/vs.length).toFixed(1);
+}
+
+// ══════════════════════════════════════════════
+//  필터
+// ══════════════════════════════════════════════
+function filterObs(f){
+  APP.obsFilter=f;
+  ['all','parent','peer'].forEach(k=>{
+    const b=document.getElementById('f-'+k);if(!b)return;
+    const active=k===f;
+    b.style.borderColor=active?'var(--lav3)':'var(--bd)';
+    b.style.fontWeight=active?'700':'500';
+  });
+  renderAdminObs();
+}
+
+// ══════════════════════════════════════════════
+//  참관록 보기
+// ══════════════════════════════════════════════
+function viewObs(id){
+  const o=APP.observations.find(x=>x.id===id);if(!o)return;
+  APP.currentObsId=id;
+  const l=o.lesson;
+  const rl={4:'④매우그렇다',3:'③보통이다',2:'②그렇지않다',1:'①전혀아니다'};
+  const ckList=o.obsType==='peer'?CK_PEER:CK_PARENT;
+  let ckh='';let n=1;
+  ckList.forEach(({sec,items})=>{
+    ckh+=`<tr><td colspan="3" style="background:var(--lav);font-size:10px;font-weight:700;color:var(--lav3);padding:5px 7px">${sec}</td></tr>`;
+    items.forEach(item=>{
+      const a=o.ans?o.ans[n]:null;
+      ckh+=`<tr>
+        <td style="border:1px solid var(--bd);padding:4px;color:var(--txt2);width:18px;text-align:center;font-size:10px">${n}</td>
+        <td style="border:1px solid var(--bd);padding:4px;font-size:10px;line-height:1.4">${item}</td>
+        <td style="border:1px solid var(--bd);padding:4px;font-size:10px;font-weight:700;color:var(--lav3);white-space:nowrap">${a?rl[a]:'미선택'}</td>
+      </tr>`;n++;
+    });
+  });
+  const isParent=o.obsType==='parent';
+  document.getElementById('obs-detail').innerHTML=`
+    <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px">
+      <tr style="background:var(--lav)"><th colspan="4" style="padding:6px;text-align:center;font-size:12px;font-weight:700;color:var(--lav3)">${isParent?'학부모 수업 참관록':'동료장학 수업 참관록'}</th></tr>
+      <tr><td style="border:1px solid var(--bd);padding:4px 6px;font-weight:700;background:var(--lav);width:28%">${isParent?'학부모명':'참관자'}</td>
+          <td style="border:1px solid var(--bd);padding:4px 6px" colspan="3">${o.name} ${o.belong?'('+o.belong+')':''}</td></tr>
+      ${isParent?`<tr><td style="border:1px solid var(--bd);padding:4px 6px;font-weight:700;background:var(--lav)">자녀학년·반</td><td style="border:1px solid var(--bd);padding:4px 6px" colspan="3">${o.grade} ${o.cls}</td></tr>`:''}
+      <tr><td style="border:1px solid var(--bd);padding:4px 6px;font-weight:700;background:var(--lav)">참관일시</td>
+          <td style="border:1px solid var(--bd);padding:4px 6px" colspan="3">${o.date||'-'} ${o.period||''}</td></tr>
+      ${l?`<tr><td style="border:1px solid var(--bd);padding:4px 6px;font-weight:700;background:var(--lav)">참관수업</td>
+           <td style="border:1px solid var(--bd);padding:4px 6px" colspan="3">${l.grade}${l.cls} ${l.subject} (${l.teacher})</td></tr>`:''}
+    </table>
+    <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px">${ckh}</table>
+    <div style="background:var(--lav);border-radius:8px;padding:10px;font-size:11px;line-height:1.7;margin-bottom:6px">
+      <div style="font-size:10px;font-weight:700;color:var(--lav3);margin-bottom:4px">참관 소감</div>${o.comment||'미작성'}
+    </div>
+    ${o.strength?`<div style="background:var(--mint);border-radius:8px;padding:10px;font-size:11px;line-height:1.7;margin-bottom:6px">
+      <div style="font-size:10px;font-weight:700;color:var(--mint3);margin-bottom:4px">수업의 강점</div>${o.strength}</div>`:''}
+    ${o.suggest?`<div style="background:var(--peach);border-radius:8px;padding:10px;font-size:11px;line-height:1.7;margin-bottom:6px">
+      <div style="font-size:10px;font-weight:700;color:var(--peach3);margin-bottom:4px">개선 제안</div>${o.suggest}</div>`:''}
+    <div style="margin-top:7px;font-size:10px;color:var(--txt2);text-align:right">평균 평점: <b style="color:var(--lav3)">${avg(o.ans)}점</b> / 4.0</div>
+    <div style="margin-top:8px;text-align:right;font-size:10px;color:var(--txt2)">참관자 서명: _________________ (인)</div>`;
+  openModal('obs-modal');
+}
+function printObs(){const o=APP.observations.find(x=>x.id===APP.currentObsId);if(o)makePDF([o],false);}
+async function delObs(id){
+  if(!confirm('삭제하시겠습니까?'))return;
+  APP.observations=APP.observations.filter(o=>o.id!==id);
+  await push();closeModal('obs-modal');renderAdminObs();toast('🗑️ 삭제됨');
+}
+async function clearAllObs(){
+  if(!confirm('참관록 전체 삭제?'))return;
+  APP.observations=[];await push();renderAdminObs();toast('🗑️ 전체 삭제');
+}
+
+// ══════════════════════════════════════════════
+//  QR
+// ══════════════════════════════════════════════
+function switchQRMode(m){
+  APP.qrMode=m;
+  ['all','parent','peer'].forEach(k=>{
+    const b=document.getElementById('qt-'+k);if(!b)return;
+    const on=k===m;
+    b.style.background=on?'var(--lav)':'var(--white)';
+    b.style.color=on?'var(--lav3)':'var(--txt2)';
+    b.style.borderColor=on?'var(--lav3)':'var(--bd)';
+  });
+  genQR();
+}
+function genQR(){
+  let url=window.location.href.split('?')[0];
+  if(APP.qrMode!=='all')url+='?type='+APP.qrMode;
+  const box=document.getElementById('qr-box');box.innerHTML='';
+  QRCode.toCanvas(document.createElement('canvas'),url,{width:164,margin:1,color:{dark:'#3C3050',light:'#fff'}},(err,canvas)=>{
+    if(err){box.textContent='QR 실패';return;}
+    box.appendChild(canvas);
+    document.getElementById('qr-url').textContent=url.length>55?url.slice(0,55)+'...':url;
+  });
+}
+function shareLink(){
+  let url=window.location.href.split('?')[0];
+  if(APP.qrMode!=='all')url+='?type='+APP.qrMode;
+  if(navigator.share)navigator.share({title:'수업 참관록',text:'참관록 작성하기',url});
+  else navigator.clipboard.writeText(url).then(()=>toast('📋 링크 복사됨'));
+}
+
+// ══════════════════════════════════════════════
+//  PDF 출력
+// ══════════════════════════════════════════════
+function exportAllPDF(){if(!APP.observations.length){toast('❗ 없음');return;}makePDF(APP.observations,false);}
+function exportTeacherPDF(){if(!APP.observations.length){toast('❗ 없음');return;}makePDF([],true);}
+
+function makePDF(obsArr,byTeacher){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const inf=APP.info,W=210;
+
+  if(byTeacher){
+    const teachers=[...new Set(APP.lessons.map(l=>l.teacher))];
+    if(!teachers.length){toast('❗ 지도안 먼저 등록');return;}
+    teachers.forEach((teacher,ti)=>{
+      if(ti>0)doc.addPage();
+      const tL=APP.lessons.find(l=>l.teacher===teacher);
+      const tO=APP.observations.filter(o=>o.lesson&&o.lesson.teacher===teacher);
+      doc.setFontSize(15);doc.setFont(undefined,'bold');
+      doc.text('교사별 참관록 요약',W/2,18,{align:'center'});
+      doc.setFontSize(9);doc.setFont(undefined,'normal');
+      doc.text(`${inf.school||'학교'} | ${inf.date||''}`,W/2,25,{align:'center'});
+      doc.setFontSize(12);doc.setFont(undefined,'bold');doc.text(`담당 교사: ${teacher}`,15,34);
+      if(tL){doc.setFontSize(9);doc.setFont(undefined,'normal');doc.text(`${tL.grade} ${tL.cls} · ${tL.subject} · ${tL.unit}`,15,41);}
+      doc.setFontSize(10);doc.setFont(undefined,'bold');doc.text(`참관록: ${tO.length}건`,15,50);
+      const avgs=tO.map(o=>avg(o.ans)).filter(a=>a!=='-').map(Number);
+      if(avgs.length)doc.text(`평균 만족도: ${(avgs.reduce((a,b)=>a+b,0)/avgs.length).toFixed(1)} / 4.0`,85,50);
+      if(!tO.length){doc.setFont(undefined,'normal');doc.text('이 교사의 참관록이 없습니다.',15,62);return;}
+      doc.autoTable({startY:56,
+        head:[['No','참관자','유형','평균','소감 요약']],
+        body:tO.map((o,i)=>[i+1,o.name,o.obsType==='peer'?'동료장학':'학부모',avg(o.ans),(o.comment||'').substring(0,40)]),
+        styles:{fontSize:8,cellPadding:3},
+        headStyles:{fillColor:[200,168,232],textColor:[60,48,80],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:8},1:{cellWidth:20},2:{cellWidth:18},3:{cellWidth:12},4:{cellWidth:120}},
+        margin:{left:15,right:15}});
+    });
+    doc.save(`교사별_참관록_${inf.school||'학교'}.pdf`);
+    toast('✅ 교사별 PDF 완료');
+  }else{
+    obsArr.forEach((o,oi)=>{
+      if(oi>0)doc.addPage();
+      const l=o.lesson;const isP=o.obsType==='parent';
+      const ckList=isP?CK_PARENT:CK_PEER;
+      doc.setFontSize(16);doc.setFont(undefined,'bold');
+      doc.text(isP?'학 부 모  수 업  참 관 록':'동 료 장 학  수 업  참 관 록',W/2,18,{align:'center'});
+      doc.setFontSize(9);doc.setFont(undefined,'normal');
+      doc.text(`${inf.school||''} | ${inf.title||''}`,W/2,25,{align:'center'});
+      doc.autoTable({startY:30,
+        body:isP?[['참관일시',`${o.date||''} ${o.period||''}`,l?`${l.grade}${l.cls} ${l.subject}교과`:''],['학부모명',o.name,'자녀학년·반',`${o.grade} ${o.cls}`]]:
+                  [['참관일시',`${o.date||''} ${o.period||''}`,l?`${l.grade}${l.cls} ${l.subject}교과`:''],['참관자',o.name,'소속',o.belong||'']],
+        styles:{fontSize:9,cellPadding:4},
+        columnStyles:{0:{fillColor:[224,216,255],fontStyle:'bold',cellWidth:22},2:{fillColor:[224,216,255],fontStyle:'bold',cellWidth:18}},
+        margin:{left:15,right:15}});
+      const rows=[];let n3=1;
+      ckList.forEach(({sec,items})=>{
+        rows.push([{content:sec,colSpan:6,styles:{fillColor:[224,216,255],fontStyle:'bold',fontSize:8,halign:'left'}},'','','','','']);
+        items.forEach(item=>{const a=o.ans?o.ans[n3]:null;
+          rows.push([n3,item,a===4?'●':'○',a===3?'●':'○',a===2?'●':'○',a===1?'●':'○']);n3++;});
+      });
+      doc.autoTable({startY:doc.lastAutoTable.finalY+4,
+        head:[['No','평가 항목','④매우그렇다','③보통','②그렇지않다','①전혀아니다']],body:rows,
+        styles:{fontSize:8,cellPadding:3,halign:'center'},
+        headStyles:{fillColor:[200,168,232],textColor:[60,48,80],fontStyle:'bold',fontSize:7},
+        columnStyles:{0:{cellWidth:8},1:{cellWidth:80,halign:'left'},2:{cellWidth:22},3:{cellWidth:18},4:{cellWidth:22},5:{cellWidth:22}},
+        margin:{left:15,right:15}});
+      const extras=[[' 참 관  소 감',o.comment||'']];
+      if(o.strength)extras.push(['수업의 강점',o.strength]);
+      if(o.suggest)extras.push(['개선 제안',o.suggest]);
+      doc.autoTable({startY:doc.lastAutoTable.finalY+3,head:[extras[0]],
+        body:extras.slice(1).length?extras.slice(1):[[' ']],
+        styles:{fontSize:9,cellPadding:5,minCellHeight:24},
+        headStyles:{fillColor:[248,200,216],textColor:[60,48,80],fontStyle:'bold'},
+        margin:{left:15,right:15}});
+      const fy=doc.lastAutoTable.finalY+8;
+      doc.setFontSize(9);
+      doc.text(`평균 평점: ${avg(o.ans)} / 4.0`,15,fy);
+      doc.text('참관자 서명: _______________________ (인)',W-15,fy,{align:'right'});
+    });
+    doc.save(obsArr.length===1?`참관록_${obsArr[0].name}.pdf`:`전체_참관록_${inf.school||'학교'}.pdf`);
+    toast('✅ PDF 완료');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  유틸
+// ══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ══════════════════════════════════════════════
+//  시작
+// ══════════════════════════════════════════════
+document.getElementById('ob-date').value=new Date().toISOString().split('T')[0];
+init();
+</script>
+</body>
+</html>
